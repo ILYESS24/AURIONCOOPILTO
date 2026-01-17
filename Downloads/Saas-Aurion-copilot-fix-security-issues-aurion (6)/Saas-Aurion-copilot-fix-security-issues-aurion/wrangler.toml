@@ -110,6 +110,13 @@ ALLOWED_ORIGINS = "https://aurion.app,https://www.aurion.app,https://genim.app,h
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# JavaScript modules - Critical MIME type fix
+[[headers]]
+  for = "/assets/*.js"
+  [headers.values]
+    Content-Type = "application/javascript"
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Service worker - No caching
 [[headers]]
   for = "/sw.js"
