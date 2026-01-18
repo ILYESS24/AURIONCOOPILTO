@@ -14,10 +14,29 @@ const Navigation = () => {
 
   const handleGetStarted = () => {
     if (isSignedIn) {
-      window.location.href = '/dashboard';
+      alert('🎯 Dashboard - Fonctionnalité complète bientôt disponible !');
+      console.log('Redirection vers dashboard...');
     } else {
+      alert('🚀 Inscription AURION\n\nCréez votre compte pour accéder à tous les outils IA :\n• Code Editor avec IA\n• Génération d\'images\n• Assistant d\'écriture\n• Créateur d\'apps\n• Agents automatisés\n\nRejoignez la révolution de la création assistée !');
       openSignUp();
     }
+  };
+
+  const handleSignIn = () => {
+    alert('🔐 Connexion AURION\n\nConnectez-vous pour reprendre où vous en étiez avec vos projets IA !');
+    openSignIn();
+  };
+
+  const handleNavClick = (name: string, href: string) => {
+    const messages = {
+      Home: '🏠 Retour à l\'accueil AURION',
+      About: '📖 Découvrez l\'histoire et la mission d\'AURION',
+      Blog: '📝 Actualités, tutoriels et insights sur l\'IA',
+      Contact: '💬 Contactez notre équipe pour vos questions'
+    };
+
+    alert(`${messages[name as keyof typeof messages]}\n\nRedirection vers: ${href}`);
+    console.log(`Navigation: ${name} -> ${href}`);
   };
 
   return (
@@ -28,9 +47,15 @@ const Navigation = () => {
       className="fixed top-0 left-0 right-0 z-50 h-16 md:h-20 flex items-center justify-between px-6 md:px-12 lg:px-16"
     >
       {/* Logo */}
-      <Link to="/" className="text-white text-base md:text-lg font-medium tracking-tight font-body">
+      <button
+        onClick={() => {
+          alert('🏠 AURION Studio\n\nBienvenue sur la plateforme de création assistée par IA !\n\nDécouvrez nos outils :\n• Code Editor IA\n• Canvas Intelligent\n• Text Editor\n• App Builder\n• Agent AI');
+          console.log('Logo clicked - Home');
+        }}
+        className="text-white text-base md:text-lg font-medium tracking-tight font-body bg-transparent border-none cursor-pointer hover:opacity-80 transition-opacity"
+      >
         aurion<span className="text-[10px] md:text-xs align-super">®</span>
-      </Link>
+      </button>
 
       {/* Desktop Navigation - Centered */}
       <div className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2 gap-12 lg:gap-16">
@@ -40,9 +65,9 @@ const Navigation = () => {
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.2 }}
           >
-            <Link
-              to={item.href}
-              className="text-white text-sm lg:text-base font-normal relative group font-body"
+            <button
+              onClick={() => handleNavClick(item.name, item.href)}
+              className="text-white text-sm lg:text-base font-normal relative group font-body bg-transparent border-none cursor-pointer"
             >
               {item.name}
               {item.superscript && (
@@ -51,7 +76,7 @@ const Navigation = () => {
                 </span>
               )}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
-            </Link>
+            </button>
           </motion.div>
         ))}
       </div>

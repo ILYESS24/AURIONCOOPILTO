@@ -1,21 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 import { useState } from "react";
-import { 
-  FileCode, 
-  Bug, 
-  Terminal, 
-  Braces, 
-  Server, 
+import {
+  FileCode,
+  Bug,
+  Terminal,
+  Braces,
+  Server,
   Database,
   Sparkles,
   ArrowRight,
   MoreHorizontal,
   Copy,
-  Check
+  Check,
+  Loader2
 } from "lucide-react";
 import PageLayout, { RightWidget } from "@/components/ui/PageLayout";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
+import { openRouterService } from "@/services/openrouter";
 
 const CodeToolCard = ({ icon: Icon, title, desc, status, onClick }: any) => (
   <div onClick={onClick} className="group flex items-start gap-4 p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-md transition-all cursor-pointer">
@@ -62,12 +64,44 @@ const SnippetItem = ({ title, lang, date }: any) => (
 export default function DashboardCode() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState("");
+  const [generatedCode, setGeneratedCode] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
 
-  const handleGenerate = () => {
-    toast({
-      title: "Génération lancée",
-      description: "Votre code est en cours d'écriture..."
-    });
+  const handleGenerate = async () => {
+    if (!prompt.trim()) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez entrer une description pour générer du code.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      toast({
+        title: "Génération lancée",
+        description: "Votre code est en cours d'écriture..."
+      });
+
+      const code = await openRouterService.generateCode(prompt);
+
+      setGeneratedCode(code);
+
+      toast({
+        title: "Code généré avec succès !",
+        description: "Le code a été créé et est prêt à être utilisé."
+      });
+    } catch (error) {
+      console.error('Erreur lors de la génération:', error);
+      toast({
+        title: "Erreur de génération",
+        description: "Impossible de générer le code. Veuillez réessayer.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const codeTools = [
@@ -111,15 +145,59 @@ export default function DashboardCode() {
             placeholder="Une fonction React qui gère un formulaire avec validation Zod..."
             className="w-full h-32 bg-gray-50 rounded-xl border-none p-4 text-sm focus:ring-2 focus:ring-[#A56868]/20 transition-all resize-none placeholder:text-gray-400 font-mono"
           />
-          <button 
+          <button
             onClick={handleGenerate}
-            className="absolute bottom-3 right-3 bg-black text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-gray-800 transition-all"
+            disabled={isGenerating}
+            className="absolute bottom-3 right-3 bg-black text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-gray-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Coder
-            <ArrowRight size={12} />
+            {isGenerating ? (
+              <>
+                <Loader2 size={12} className="animate-spin" />
+                Génération...
+              </>
+            ) : (
+              <>
+                Coder
+                <ArrowRight size={12} />
+              </>
+            )}
           </button>
         </div>
       </div>
+
+      {/* Generated Code Display */}
+      {generatedCode && (
+        <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <FileCode size={18} className="text-[#A56868]" />
+            <h2 className="text-lg font-bold text-gray-900">Code Généré</h2>
+            <button
+              onClick={() => navigator.clipboard.writeText(generatedCode)}
+              className="ml-auto text-xs font-bold text-[#A56868] hover:underline flex items-center gap-1"
+            >
+              <Copy size={12} />
+              Copier
+            </button>
+          </div>
+
+          <pre className="bg-gray-900 text-green-400 p-4 rounded-xl overflow-x-auto text-sm font-mono">
+            <code>{generatedCode}</code>
+          </pre>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {isGenerating && (
+        <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-8">
+          <div className="flex items-center gap-3">
+            <Loader2 size={18} className="animate-spin text-[#A56868]" />
+            <div>
+              <h3 className="text-sm font-bold text-gray-900">Génération en cours...</h3>
+              <p className="text-xs text-gray-500">L'IA écrit votre code personnalisé</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tools Grid */}
       <div className="mb-6 flex items-center justify-between">

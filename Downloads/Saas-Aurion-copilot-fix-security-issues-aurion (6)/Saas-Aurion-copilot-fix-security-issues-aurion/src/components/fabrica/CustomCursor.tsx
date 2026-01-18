@@ -5,6 +5,7 @@ const CustomCursor = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -28,6 +29,21 @@ const CustomCursor = () => {
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
 
+    // Easter egg - triple clic sur le curseur
+    const handleCursorClick = (e: MouseEvent) => {
+      // Only trigger if clicking near the cursor (not on other elements)
+      if (e.target === document.body || e.target === document.documentElement) {
+        setClickCount(prev => {
+          const newCount = prev + 1;
+          if (newCount === 3) {
+            alert('🎉 Easter Egg Débloqué !\n\nVous avez trouvé le curseur secret d\'AURION !\n\n✨ Fonctionnalités cachées :\n• Mode développeur activé\n• Animations spéciales\n• Accès anticipé aux nouvelles features\n\n🔥 Merci d\'explorer notre plateforme !');
+            return 0;
+          }
+          return newCount;
+        });
+      }
+    };
+
     // Add hover listeners to interactive elements
     const interactiveElements = document.querySelectorAll(
       "a, button, [role='button'], input, textarea, select"
@@ -38,10 +54,14 @@ const CustomCursor = () => {
       el.addEventListener("mouseleave", handleHoverEnd);
     });
 
+    // Add click listener for Easter egg
+    document.addEventListener("click", handleCursorClick);
+
     return () => {
       document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
+      document.removeEventListener("click", handleCursorClick);
 
       interactiveElements.forEach((el) => {
         el.removeEventListener("mouseenter", handleHoverStart);

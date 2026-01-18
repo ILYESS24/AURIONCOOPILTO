@@ -12,7 +12,7 @@
     "dev:stripe": "concurrently \"npm run dev:backend\" \"npm run dev\"",
     "dev:full": "npm run build && wrangler pages dev dist --compatibility-date=2024-01-01",
     "build": "vite build",
-    "build:prod": "npx cross-env NODE_ENV=production npx vite build --mode production",
+    "build:prod": "node build-env.js && npx cross-env NODE_ENV=production npx vite build --mode production",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint . --ext ts,tsx --fix",
     "preview": "vite preview",

@@ -5,9 +5,9 @@ import { logger } from '@/services/logger';
 
 // Vérifier si Clerk est correctement configuré
 function isClerkEnabled(): boolean {
-  const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-  // Activer Clerk si une clé est configurée et n'est pas une valeur par défaut
-  return !!(key && key !== 'pk_test_your_clerk_key_here' && key !== 'placeholder' && !key.includes('demo'));
+  // Clerk est maintenant HARDCODÉ et TOUJOURS activé pour la production
+  console.log('🔍 Clerk HARDCODÉ et activé pour production');
+  return true;
 }
 
 // Interface pour le retour du hook
@@ -47,19 +47,23 @@ const MOCK_VALUES: ClerkSafeReturn = {
 // Hook principal - Appeler les hooks Clerk SEULEMENT si activé
 export function useClerkSafe(): ClerkSafeReturn {
   const clerkEnabled = isClerkEnabled();
+  console.log('🎯 useClerkSafe called, Clerk enabled:', clerkEnabled);
 
   // Si Clerk n'est pas activé, retourner mock values de secours
   if (!clerkEnabled) {
+    console.log('❌ Clerk not enabled, using mock values');
     return {
       ...MOCK_VALUES,
       openSignIn: () => {
-        alert('Authentification non configurée. Configurez VITE_CLERK_PUBLISHABLE_KEY pour activer Clerk.');
+        alert('🔧 Authentification non configurée. Configurez VITE_CLERK_PUBLISHABLE_KEY pour activer Clerk.');
       },
       openSignUp: () => {
-        alert('Authentification non configurée. Configurez VITE_CLERK_PUBLISHABLE_KEY pour activer Clerk.');
+        alert('🔧 Authentification non configurée. Configurez VITE_CLERK_PUBLISHABLE_KEY pour activer Clerk.');
       }
     };
   }
+
+  console.log('✅ Clerk enabled, initializing real Clerk hooks');
 
   // SEULEMENT appeler les hooks Clerk quand activé
   const clerkResult = useClerk();
